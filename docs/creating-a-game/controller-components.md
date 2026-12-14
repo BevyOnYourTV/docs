@@ -7,7 +7,14 @@ sidebar_position: 4
 
 A game never draws the phone's screen. It describes a **controller layout**, and the phone renders it
 with the platform's components, then sends back **actions** in a fixed format. This page is for game
-developers; it describes what exists in `packages/sdk` and `apps/web/src/controller` of `Main_app`.
+developers; it describes what exists in `packages/sdk` and `apps/controller` of `Main_app`.
+
+## What the phone shows today
+
+The layout format, the SDK, the simulator and the server accept every component below. The
+platform's controller page (`apps/controller`) renders only `button`, `dpad`, `choice` and `motion`
+so far, ignores `description`, and does not run games yet: it shows its own lobby controller. Test
+the other components with the [simulator](./developer-mode.md).
 
 ## Showing a controller
 
@@ -76,19 +83,13 @@ A rejected action never reaches the game.
 
 ## Accessibility
 
-Every control is at least 44 × 44 pixels and shows its label.
+On the controller page, `button`, `dpad`, `choice` and the arrows of `motion` are native buttons,
+usable with a keyboard. A `drawing` has no alternative to touch: offer another way to play, such as a
+`choice`.
 
-| Component | Without touch |
-|---|---|
-| `button`, `dpad`, `choice` | Native buttons: keyboard and screen readers |
-| `joystick` | Focus it, then hold the arrow keys |
-| `touchpad` | Focus it, move a cursor with the arrow keys, press Enter or Space to tap |
-| `text` | Labelled text field and Send button |
-| `drawing` | **No alternative**: offer another way to play, such as a `choice` |
-| `motion` | Arrows, as native buttons |
-
-The keyboard behaviour is tested; the components have not yet been tested with VoiceOver or TalkBack
-on phones.
+Known gaps of the controller page: the d-pad arrows have no accessible name, so a screen reader
+cannot tell them apart; the chosen option is not announced; no minimum control size is enforced. The
+components have not been tested with VoiceOver or TalkBack on phones.
 
 ## Vibration
 
