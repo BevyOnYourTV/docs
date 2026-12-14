@@ -2,7 +2,7 @@
 
 Runs a room without phones or a server, for anyone testing a game or the platform. The code is
 `packages/simulator` in `Main_app`, inside the workspace as `@platform/simulator`. It has no user
-interface, so tests, a developer page and load bots can all use it; see
+interface, so tests and load bots can use it; see
 [ADR-0001](adr/0001-sdk-architecture.md).
 
 ## Room
@@ -18,8 +18,9 @@ applies the generic action validation.
 | `latencyTimeoutMs` | 2000 | Time allowed for a latency measure |
 | `now` | `Date.now` | Clock, replaceable in tests |
 
-The room exposes `attachController`, `getPlayers`, `getPhase`, `getScores`, `getLog`, `onLog`,
-`measureLatency` and `dispose`. Each log entry states its direction, its player and any rejection
+The room exposes `attachController`, `getPlayers`, `getPhase`, `getScores`, `getTurn`,
+`getAchievements`, `getLog`, `onLog`, `measureLatency` and `dispose`. It delivers targeted
+controllers, private data, turns, achievements and vibrations only to the phones they target. Each log entry states its direction, its player and any rejection
 reason.
 
 `measureLatency()` times a round trip to the game. It does not include a phone's network, because
@@ -38,24 +39,11 @@ fails, so a hung game can be stopped. Pass `room.measureLatency` as `ping`.
 
 ## Developer page
 
-`/dev/` in the web application (`apps/web/src/dev/`) runs a game in an iframe sandboxed with
-`allow-scripts` only, and shows simulated controllers, the message log, the game phase and the
-latency. A game that stops answering is closed, and restarting keeps the number of players.
-
-It loads the test game from `/games/test-game/index.html`, so build that game first (see
-[running.md](running.md)); otherwise the page reports the game as unresponsive after a few seconds.
-
-A game stuck in an infinite loop is closed only if the browser runs the game frame in a separate
-process; otherwise the loop freezes the page too, and its watchdog never runs. Tested on 2026-11-17:
-
-| Browser | Hung game closed |
-|---|---|
-| Chromium (full build, as in Chrome and Edge) | Yes, after about 5 seconds; covered by `apps/web/e2e/hungGame.spec.ts` |
-| Playwright's Chromium headless shell | No: it runs iframes in the page's process |
-| Playwright's Firefox | No, even with a game on another site; this build may not isolate frames like Firefox does |
-| WebKit | Not tested: it could not run on the test machine |
-
-Unknown: whether Firefox and Safari close a hung game — test them on real browsers.
+There is none since the web application was rewritten as `apps/console` and `apps/controller`
+(`5e05832` on `develop`): the `/dev/` page and its end-to-end test of a hung game were removed. The
+measures taken before then, on 2026-11-17, still describe browsers: a game stuck in an infinite loop
+can be closed only if the browser runs the game frame in a separate process, which the full Chromium
+build does and Playwright's headless shell and Firefox build did not.
 
 ## Limits
 
