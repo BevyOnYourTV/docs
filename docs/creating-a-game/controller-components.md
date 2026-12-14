@@ -52,9 +52,21 @@ Each action reaches the game through `sdk.onAction` as `{ playerId, action: { co
 | `text` | `maxLength` (1 to 280, default 280), `placeholder` | `{ kind: 'text', text }`: sent when the player presses Send, trimmed, never empty |
 | `choice` | `options`: 2 to 8 items with `id` and `label` | `{ kind: 'choice', optionId }` |
 | `drawing` | none | `{ kind: 'drawing', points }`: one finished stroke, up to 256 `[x, y]` points from 0 to 1 |
+| `motion` | none | `{ kind: 'motion', x, y }`: the phone's tilt from the level position, each from -1 to 1; `x` is right, `y` is forward |
 
 Text typed by players is not filtered by the controller. Filter it before displaying it on the shared
 screen.
+
+## Motion
+
+A `motion` component shows arrows and a **Use tilt** button. When the player turns tilt on and the
+phone has a motion sensor, the tilt is sent instead, with a **Recenter** button to take the current
+position as level. The arrows come back when the player refuses the sensor, when the phone has none,
+or with **Use arrows**; they send the same value, with `x` and `y` at -1, 0 or 1. The game never has to
+know which one the player uses.
+
+A game with a `motion` component must list the `motion` permission in its
+[manifest](./game-manifest.md).
 
 ## Validation
 
@@ -73,10 +85,18 @@ Every control is at least 44 × 44 pixels and shows its label.
 | `touchpad` | Focus it, move a cursor with the arrow keys, press Enter or Space to tap |
 | `text` | Labelled text field and Send button |
 | `drawing` | **No alternative**: offer another way to play, such as a `choice` |
+| `motion` | Arrows, as native buttons |
 
 The keyboard behaviour is tested; the components have not yet been tested with VoiceOver or TalkBack
 on phones.
 
+## Vibration
+
+`sdk.vibrate(playerId, pattern)` vibrates one phone; see the [SDK reference](./sdk-reference.md).
+iPhones and computers cannot vibrate and ignore it, so never carry information by vibration alone.
+The platform's controller page does not play vibrations yet: the server delivers them as
+`game:vibrate`, and the page will play them once it runs games.
+
 ## Not available yet
 
-Motion sensors, vibration, and the accessibility preferences of players.
+The accessibility preferences of players.

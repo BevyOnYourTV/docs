@@ -53,9 +53,10 @@ const sdk = createScreenSdk(
 | `setController(layout, { playerIds })` | Show it on a group of phones; the others keep theirs |
 | `sendToPlayer(playerId, data)` | Send JSON data to one player, such as a hand of cards or a secret role |
 | `sendToAll(data)` | Send the same JSON data to every current player |
+| `vibrate(playerId, pattern)` | Vibrate one phone. `pattern` alternates vibration and pause in milliseconds, starting with a vibration: 1 to 10 steps of 0 to 1000 ms, for example `[200, 100, 200]`. Phones that cannot vibrate ignore it. |
 
-Private data, controllers for one player or a group, turns and achievements are delivered only to the
-phones they target.
+Private data, controllers for one player or a group, turns, achievements and vibrations are delivered
+only to the phones they target.
 
 ## Controller side
 
@@ -69,7 +70,20 @@ to build your own controller.
 | `onPrivateMessage(handler)` | Data sent with `sendToPlayer` or `sendToAll` |
 | `isMyTurn()`, `onTurn(handler)` | Whether it is this player's turn |
 | `onAchievement(handler)` | An achievement this player unlocked |
+| `onVibrate(handler)` | A vibration pattern sent with `vibrate` |
 | `dispose()` | Stop listening |
+
+### Motion and vibration on the phone
+
+The platform's controller page uses these helpers; a custom controller can use them too.
+
+| Function | Purpose |
+|---|---|
+| `requestMotionPermission(window)` | Resolves to `granted`, `denied` or `unsupported`. Call it inside a tap: iOS only asks the player then. |
+| `startMotionInput({ source: window, onTilt })` | Turns `deviceorientation` events into tilts from -1 to 1. The first reading is level; `calibrate()` takes the next one as level; `stop()` stops listening. It sends at most 20 changed tilts per second (`MOTION_MAX_RATE_HZ`), and 45° (`MOTION_FULL_TILT_DEGREES`) reads as a full tilt. |
+| `vibrate(navigator, pattern)` | Play a pattern; returns `false` when the phone cannot vibrate, so you can show a visual cue instead |
+
+Motion sensors only work on pages served over HTTPS.
 
 ## Manifest
 
