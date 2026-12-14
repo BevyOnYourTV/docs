@@ -71,6 +71,13 @@ to build your own controller.
 | `onAchievement(handler)` | An achievement this player unlocked |
 | `dispose()` | Stop listening |
 
+## Manifest
+
+| Function | Purpose |
+|---|---|
+| `parseGameManifest(input)` | Check a game's manifest; see [Game manifest](./game-manifest.md) |
+| `loadCatalogue(manifests)` | Keep the valid manifests and reject the others with a reason |
+
 ## Errors
 
 A malformed message received by the SDK is ignored and reported to `onProtocolError`, an option of
